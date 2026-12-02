@@ -32,19 +32,11 @@ export const metadata: Metadata = {
 // Section ids are the header's and footer's link targets.
 export default function LandingPage() {
   return (
-    <div className="relative min-h-dvh bg-ink">
+    <div className="relative min-h-dvh bg-ink text-paper selection:bg-electric/25 selection:text-paper [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-electric [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4 [&_button:focus-visible]:outline-electric">
       <SiteHeader />
       <main>
-        <div className="relative overflow-hidden">
-          {/* Decoration: a dot grid fading out, a electric glow behind the preview, two sparkles. */}
-          <div className="pointer-events-none absolute inset-0" aria-hidden>
-            <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_20%,#000,transparent)]" />
-            <div className="absolute left-1/2 top-[45%] h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-electric/[0.10] blur-[140px] anim-drift" />
-          </div>
-          <div className="hidden md:block">
-            <Sparkle className="left-[7%] top-[11%] size-20" />
-            <Sparkle className="right-[9%] top-[24%] size-24" />
-          </div>
+        <div className="relative isolate overflow-hidden border-b border-paper/[0.07] bg-[#090b10]">
+          <PortfolioSignalBackdrop />
           <Hero />
           <StackRow />
         </div>
@@ -61,25 +53,81 @@ export default function LandingPage() {
 
 /* ───────────────────────────── Shared bits ───────────────────────────── */
 
-/** A soft electric cross of light. */
-function Sparkle({ className }: { className: string }) {
+function PortfolioSignalBackdrop() {
   return (
-    <div className={`anim-twinkle pointer-events-none absolute ${className}`} aria-hidden>
-      <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gradient-to-r from-transparent via-electric/60 to-transparent" />
-      <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-electric/60 to-transparent" />
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[900px] overflow-hidden" aria-hidden>
+      <div className="anim-drift absolute -right-32 -top-40 size-[520px] rounded-full bg-electric/[0.13] blur-[150px]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,#090b10_100%)]" />
+      <svg
+        viewBox="0 0 1440 820"
+        preserveAspectRatio="xMidYMin slice"
+        className="absolute inset-0 h-full w-full opacity-70 [mask-image:linear-gradient(90deg,transparent_0%,transparent_72%,#000_88%,#000_100%)] lg:[mask-image:linear-gradient(90deg,transparent_0%,transparent_30%,#000_56%,#000_100%)]"
+      >
+        <defs>
+          <pattern id="signal-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+            <path d="M72 0H0V72" fill="none" stroke="white" strokeOpacity=".055" />
+          </pattern>
+          <linearGradient id="signal-line" x1="120" y1="700" x2="1300" y2="170" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4d8dff" stopOpacity=".02" />
+            <stop offset=".48" stopColor="#4d8dff" stopOpacity=".55" />
+            <stop offset="1" stopColor="#7eb0ff" stopOpacity=".04" />
+          </linearGradient>
+          <radialGradient id="signal-node">
+            <stop stopColor="#a9caff" />
+            <stop offset="1" stopColor="#4d8dff" stopOpacity="0" />
+          </radialGradient>
+          <filter id="signal-glow">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+        <rect width="1440" height="820" fill="url(#signal-grid)" />
+        <g fill="none" filter="url(#signal-glow)" stroke="#4d8dff" strokeOpacity=".22" strokeWidth="8">
+          <path d="M-20 590C170 535 228 345 410 365S650 565 815 458 1076 280 1460 365" />
+          <path d="M96 760C255 660 330 615 482 640S733 755 898 620 1100 450 1400 478" />
+          <path d="M190 180C360 258 505 185 645 245S850 365 1035 272 1260 150 1460 196" />
+        </g>
+        <g className="anim-draw" fill="none" stroke="url(#signal-line)" strokeWidth="1.5">
+          <path
+            pathLength={320}
+            d="M-20 590C170 535 228 345 410 365S650 565 815 458 1076 280 1460 365"
+          />
+          <path
+            pathLength={320}
+            d="M96 760C255 660 330 615 482 640S733 755 898 620 1100 450 1400 478"
+          />
+          <path
+            pathLength={320}
+            d="M190 180C360 258 505 185 645 245S850 365 1035 272 1260 150 1460 196"
+          />
+        </g>
+        <g fill="url(#signal-node)" opacity=".9">
+          <circle className="anim-twinkle" cx="410" cy="365" r="32" />
+          <circle className="anim-twinkle" cx="815" cy="458" r="38" />
+          <circle className="anim-twinkle" cx="1035" cy="272" r="30" />
+          <circle className="anim-twinkle" cx="898" cy="620" r="34" />
+        </g>
+        <g fill="none" stroke="#85b5ff" strokeOpacity=".65" strokeWidth="1.5">
+          <circle cx="410" cy="365" r="10" />
+          <circle cx="815" cy="458" r="12" />
+          <circle cx="1035" cy="272" r="9" />
+          <circle cx="898" cy="620" r="11" />
+        </g>
+        <g fill="#c2d8ff">
+          <circle cx="410" cy="365" r="3" />
+          <circle cx="815" cy="458" r="3.5" />
+          <circle cx="1035" cy="272" r="2.5" />
+          <circle cx="898" cy="620" r="3" />
+        </g>
+      </svg>
     </div>
   );
 }
 
 /** A small mono label above a section heading. */
-function Eyebrow({ children, dark = true }: { children: React.ReactNode; dark?: boolean }) {
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      className={`inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] ${
-        dark ? "text-electric" : "text-ink/60"
-      }`}
-    >
-      <span className={`h-px w-6 ${dark ? "bg-electric/60" : "bg-ink/30"}`} aria-hidden />
+    <p className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-electric">
+      <span className="h-px w-6 bg-electric/60" aria-hidden />
       {children}
     </p>
   );
@@ -87,52 +135,72 @@ function Eyebrow({ children, dark = true }: { children: React.ReactNode; dark?: 
 
 const heading = "text-[clamp(2.1rem,4.2vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.05em]";
 const primaryButton =
-  "group inline-flex h-12 items-center gap-2 rounded-[10px] bg-electric-deep px-5 text-lg font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px";
+  "group inline-flex h-12 items-center gap-2 rounded-[10px] bg-electric-deep px-5 text-lg font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 const ghostButton =
-  "inline-flex h-12 items-center gap-2 rounded-[10px] border border-paper/12 bg-paper/[0.04] px-5 text-lg font-semibold text-paper transition-colors hover:bg-paper/[0.08]";
+  "inline-flex h-12 items-center gap-2 rounded-[10px] border border-paper/12 bg-paper/[0.04] px-5 text-lg font-semibold text-paper transition-colors hover:bg-paper/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 
 /* ───────────────────────────── Hero ───────────────────────────── */
 
 function Hero() {
   return (
-    <section className="relative z-10 px-4 pb-20 pt-32 lg:pt-36">
-      <div className="mx-auto max-w-[1080px] text-center">
+    <section
+      aria-labelledby="hero-title"
+      className="relative z-10 mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pb-24 lg:pt-40"
+    >
+      <div className="relative z-10 max-w-[600px]">
         <Reveal>
-          <h1 className="mx-auto mt-2 max-w-[900px] text-[clamp(2.4rem,6vw,4.9rem)] font-bold leading-[0.98] tracking-[-0.05em] text-paper">
-            See Which Projects <span className="text-paper/35">Are</span>{" "}
-            <span className="relative whitespace-nowrap">
-              Slipping
-              <svg
-                viewBox="0 0 300 12"
-                preserveAspectRatio="none"
-                className="anim-draw absolute -bottom-2 left-0 h-3 w-full text-electric"
-                aria-hidden
-              >
-                <path d="M2 9C60 3 180 1 298 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </span>{" "}
-            <span className="text-paper/35">Before They&apos;re</span> Late
+          <Eyebrow>Project intelligence for focused teams</Eyebrow>
+          <h1 id="hero-title" className="mt-7 text-[clamp(2.8rem,5.4vw,5.2rem)] font-semibold leading-[0.98] tracking-[-0.06em]">
+            See which projects
+            <span className="block">are <span className="text-electric">slipping</span></span>
+            <span className="block text-paper/45">before they&apos;re late.</span>
           </h1>
         </Reveal>
-        <Reveal delay={120}>
-          <p className="mx-auto mt-8 max-w-[560px] text-lg leading-relaxed text-paper/60">
+        <Reveal delay={100}>
+          <p className="mt-6 max-w-[520px] text-base leading-relaxed text-paper/65 sm:text-lg">
             Tasks, milestones, budgets, documents and team updates in one place. ProjectPulse scores each
-            project&apos;s health from all of them, so managers act early and members just do the work.
+            project&apos;s health from the signals that matter, so managers act early and members stay focused.
           </p>
         </Reveal>
-        <Reveal delay={180} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <Reveal delay={160} className="mt-8 flex flex-wrap items-center gap-3">
           <Link href="/register" className={primaryButton}>
             Get started free
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
           <a href="#demo" className={ghostButton}>
-            Try the preview
+            Explore the live preview
           </a>
+        </Reveal>
+        <Reveal delay={220}>
+          <div className="mt-10 grid max-w-[510px] grid-cols-3 gap-3 border-t border-paper/10 pt-5">
+            {[
+              ["3", "clear team roles"],
+              ["6", "health signals"],
+              ["1", "shared project view"],
+            ].map(([value, label]) => (
+              <div key={label}>
+                <p className="font-mono text-2xl font-medium tracking-tight text-paper sm:text-3xl">{value}</p>
+                <p className="mt-1 text-[11px] leading-snug text-paper/45 sm:text-xs">{label}</p>
+              </div>
+            ))}
+          </div>
         </Reveal>
       </div>
 
-      <Reveal delay={260} className="mx-auto mt-16 max-w-[1080px]">
-        <LivePreview />
+      <Reveal delay={140} className="relative mx-auto w-full max-w-[760px] lg:max-w-none">
+        <div className="anim-drift pointer-events-none absolute -inset-8 rounded-[36px] bg-electric/[0.09] blur-[80px]" aria-hidden />
+        <div className="relative rounded-[26px] border border-paper/[0.14] bg-gradient-to-br from-paper/[0.09] via-paper/[0.025] to-electric/[0.08] p-1.5 shadow-[0_44px_120px_-54px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-2">
+          <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4">
+            <span className="font-mono text-[10px] uppercase tracking-[0.13em] text-paper/45 sm:text-[11px]">
+              Workspace preview
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.08] px-2.5 py-1 font-mono text-[10px] text-electric">
+              <span className="size-1.5 rounded-full bg-electric" aria-hidden />
+              Health signals
+            </span>
+          </div>
+          <LivePreview />
+        </div>
       </Reveal>
     </section>
   );
@@ -142,22 +210,16 @@ const STACK = ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Tailwi
 
 function StackRow() {
   return (
-    <div className="relative z-10 mx-auto max-w-[1080px] px-4 pb-20">
-      <div className="flex flex-col items-center gap-5 border-t border-paper/[0.07] pt-10 md:flex-row md:justify-between">
-        <p className="shrink-0 font-mono text-[12px] uppercase tracking-[0.08em] text-paper/40">Built with</p>
-        <div className="marquee relative w-full overflow-hidden md:max-w-[720px]">
-          <ul className="anim-marquee flex w-max gap-x-10">
-            {[...STACK, ...STACK].map((label, i) => (
-              <li
-                key={i}
-                aria-hidden={i >= STACK.length}
-                className="shrink-0 text-[15px] font-semibold tracking-[-0.01em] text-paper/50 transition-colors hover:text-electric"
-              >
-                {label}
-              </li>
-            ))}
+    <div className="relative z-10 mx-auto max-w-[1320px] px-4 pb-14 sm:px-6 lg:pb-16">
+      <div className="flex flex-col gap-4 border-t border-paper/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="shrink-0 font-mono text-[10px] uppercase tracking-[0.15em] text-paper/40">Built for real project work</p>
+        <ul className="flex flex-wrap gap-2">
+          {STACK.map((label) => (
+            <li key={label} className="rounded-full border border-paper/[0.09] bg-paper/[0.025] px-3 py-1.5 text-xs text-paper/55 backdrop-blur-sm">
+              {label}
+            </li>
+          ))}
           </ul>
-        </div>
       </div>
     </div>
   );
@@ -166,7 +228,7 @@ function StackRow() {
 /* ───────────────────────────── Product bento ───────────────────────────── */
 
 const tile =
-  "group/tile relative overflow-hidden rounded-[20px] border border-paper/[0.07] bg-[#121214] p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-[0_24px_60px_-30px_rgb(77_141_255/0.4)] sm:p-7";
+  "group/tile relative overflow-hidden rounded-[20px] border border-paper/[0.1] bg-gradient-to-br from-paper/[0.065] via-paper/[0.025] to-electric/[0.035] p-6 shadow-[0_20px_70px_-48px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-electric/30 hover:shadow-[0_24px_70px_-32px_rgb(77_141_255/0.35)] sm:p-7";
 
 function TileHeading({ icon: Icon, title, body }: { icon: typeof Gauge; title: string; body: string }) {
   return (
@@ -188,8 +250,13 @@ const COLUMNS = [
 
 function Product() {
   return (
-    <section id="product" aria-labelledby="product-title" className="scroll-mt-20 bg-ink py-24 text-paper lg:py-32">
-      <div className="mx-auto max-w-[1080px] px-4">
+    <section
+      id="product"
+      aria-labelledby="product-title"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[#090b10] py-24 text-paper lg:py-32"
+    >
+      <div className="pointer-events-none absolute -left-40 top-28 size-[420px] rounded-full bg-electric/[0.05] blur-[120px]" aria-hidden />
+      <div className="relative mx-auto max-w-[1080px] px-4">
         <Reveal className="max-w-[640px]">
           <Eyebrow>Product</Eyebrow>
           <h2 id="product-title" className={`mt-5 ${heading}`}>
@@ -234,13 +301,13 @@ function Product() {
           </Reveal>
 
           <Reveal delay={60}>
-            <div className={`${tile} flex h-full flex-col border-electric/30 bg-electric-deep text-on-color`}>
-              <Gauge className="anim-wobble size-7 stroke-[1.7]" aria-hidden />
+            <div className={`${tile} flex h-full flex-col border-electric/25 bg-gradient-to-br from-electric/[0.22] via-[#111825]/95 to-[#0d1119] text-paper`}>
+              <Gauge className="size-7 stroke-[1.7] text-electric" aria-hidden />
               <p className="mt-auto pt-10 text-[64px] font-semibold leading-none tracking-[-0.06em]">
                 <CountUp value={6} />
                 <span className="ml-2 text-[28px] tracking-[-0.03em]">signals</span>
               </p>
-              <p className="mt-3 text-[15px] leading-snug text-on-color/80">
+              <p className="mt-3 text-[15px] leading-snug text-paper/65">
                 Schedule, deadlines, budget, milestones, blockers and silence, rolled into one health score.
               </p>
             </div>
@@ -329,24 +396,24 @@ function Product() {
           </Reveal>
 
           <Reveal delay={60} className="md:col-span-2">
-            <div className="relative h-full min-h-[240px] overflow-hidden rounded-[20px] bg-lilac p-7 text-ink sm:p-8">
+            <div className="relative h-full min-h-[240px] overflow-hidden rounded-[20px] border border-electric/20 bg-gradient-to-br from-[#151a24] via-[#0e1118] to-electric/[0.1] p-7 text-paper shadow-[0_24px_80px_-52px_rgb(77_141_255/0.5)] backdrop-blur-xl sm:p-8">
               <div
-                className="anim-spin-slow pointer-events-none absolute -bottom-24 -right-10 size-[320px] rounded-full border-[40px] border-dashed border-ink/[0.07]"
+                className="anim-spin-slow pointer-events-none absolute -bottom-24 -right-10 size-[320px] rounded-full border-[40px] border-dashed border-electric/[0.12]"
                 aria-hidden
               />
-              <FolderLock className="size-7 stroke-[1.7]" aria-hidden />
+              <FolderLock className="size-7 stroke-[1.7] text-electric" aria-hidden />
               <div className="relative mt-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="max-w-[420px] text-[22px] font-semibold leading-tight tracking-[-0.025em]">
                     Documents kept with the project they belong to.
                   </p>
-                  <p className="mt-2 max-w-[420px] text-[15px] leading-snug text-ink/65">
+                  <p className="mt-2 max-w-[420px] text-[15px] leading-snug text-paper/55">
                     Plans, invoices and site photos, stored privately and visible only to the project&apos;s team.
                   </p>
                 </div>
                 <Link
                   href="/register"
-                  className="group inline-flex h-10 items-center gap-2 rounded-[10px] bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-black"
+                  className="group inline-flex h-10 items-center gap-2 rounded-[10px] bg-electric-deep px-4 text-[15px] font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px"
                 >
                   Try it
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -360,7 +427,7 @@ function Product() {
   );
 }
 
-/* ───────────────────────────── How it works (light ground) ───────────────────────────── */
+/* ───────────────────────────── How it works ───────────────────────────── */
 
 const STEPS = [
   {
@@ -388,33 +455,33 @@ const STATS = [
 
 function HowItWorks() {
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-20 bg-sand py-24 text-ink lg:py-32">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-20 border-y border-paper/[0.06] bg-[#0c0f15] py-24 text-paper lg:py-32">
       <div className="mx-auto max-w-[1080px] px-4">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <Reveal>
-            <Eyebrow dark={false}>How it works</Eyebrow>
+            <Eyebrow>How it works</Eyebrow>
             <h2 id="how-title" className={`mt-5 ${heading}`}>
               Built for Teams With Deadlines
             </h2>
-            <p className="mt-5 max-w-[440px] text-lg leading-snug text-ink/60">
+            <p className="mt-5 max-w-[440px] text-lg leading-snug text-paper/55">
               No spreadsheets to chase and no status meetings to find out what is late. Three steps, and every
               project tells you how it is doing.
             </p>
             <div className="mt-10 grid grid-cols-2 gap-3" aria-hidden>
-              <div className="anim-float flex h-[200px] flex-col justify-between rounded-[16px] bg-ink p-5 text-paper lg:h-[240px]">
-                <span className="text-[12px] uppercase tracking-wide text-paper/50">PRJ-001</span>
+              <div className="anim-float flex h-[200px] flex-col justify-between rounded-[16px] border border-paper/10 bg-gradient-to-br from-paper/[0.07] to-paper/[0.02] p-5 text-paper shadow-[0_24px_70px_-52px_rgb(0_0_0/0.9)] backdrop-blur-xl lg:h-[240px]">
+                <span className="font-mono text-[12px] uppercase tracking-wide text-paper/50">PRJ-001</span>
                 <span>
                   <CountUp value={92} className="block text-[56px] font-bold leading-none tracking-[-0.06em]" />
-                  <span className="mt-2 inline-block rounded-full bg-electric px-2.5 py-0.5 text-[12px] font-semibold text-ink">
+                  <span className="mt-2 inline-block rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[12px] font-semibold text-emerald-200">
                     On track
                   </span>
                 </span>
               </div>
-              <div className="anim-float mt-8 flex h-[200px] flex-col justify-between rounded-[16px] bg-lilac p-5 [animation-delay:-2.5s] lg:h-[240px]">
-                <span className="text-[12px] uppercase tracking-wide text-ink/50">PRJ-002</span>
+              <div className="anim-float mt-8 flex h-[200px] flex-col justify-between rounded-[16px] border border-paper/10 bg-gradient-to-br from-electric/[0.13] via-paper/[0.04] to-paper/[0.015] p-5 text-paper shadow-[0_24px_70px_-52px_rgb(77_141_255/0.5)] backdrop-blur-xl [animation-delay:-2.5s] lg:h-[240px]">
+                <span className="font-mono text-[12px] uppercase tracking-wide text-paper/50">PRJ-002</span>
                 <span>
                   <CountUp value={58} className="block text-[56px] font-bold leading-none tracking-[-0.06em]" />
-                  <span className="mt-2 inline-block rounded-full bg-ink px-2.5 py-0.5 text-[12px] font-semibold text-lilac">
+                  <span className="mt-2 inline-block rounded-full bg-amber-300/15 px-2.5 py-0.5 text-[12px] font-semibold text-amber-200">
                     At risk
                   </span>
                 </span>
@@ -425,14 +492,14 @@ function HowItWorks() {
           <ol className="relative space-y-4 lg:pt-16">
             {STEPS.map((step, i) => (
               <Reveal key={step.title} delay={i * 80}>
-                <li className="group flex gap-5 rounded-[18px] border border-ink/[0.08] bg-paper p-6 shadow-[0_1px_0_rgb(0_0_0/0.03)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgb(0_0_0/0.10)]">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink font-mono text-[14px] text-electric transition-transform duration-500 group-hover:rotate-[360deg]">
+                <li className="group flex gap-5 rounded-[18px] border border-paper/[0.09] bg-gradient-to-br from-paper/[0.06] to-paper/[0.02] p-6 shadow-[0_20px_70px_-50px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-[0_20px_50px_rgb(77_141_255/0.1)]">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full border border-electric/20 bg-electric/[0.1] font-mono text-[14px] text-electric transition-transform duration-500 group-hover:rotate-[360deg]">
                     {i + 1}
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-[20px] font-semibold tracking-[-0.02em]">{step.title}</h3>
-                    <p className="mt-1.5 text-[15px] leading-snug text-ink/60">{step.body}</p>
-                    <code className="mt-4 inline-block max-w-full truncate rounded-lg bg-ink px-3 py-1.5 font-mono text-[12.5px] text-electric">
+                    <p className="mt-1.5 text-[15px] leading-snug text-paper/55">{step.body}</p>
+                    <code className="mt-4 inline-block max-w-full truncate rounded-lg border border-paper/[0.08] bg-[#080a0f]/70 px-3 py-1.5 font-mono text-[12.5px] text-electric">
                       {step.sample}
                     </code>
                   </div>
@@ -442,14 +509,14 @@ function HowItWorks() {
           </ol>
         </div>
 
-        <dl className="mt-20 grid grid-cols-1 gap-px overflow-hidden rounded-[18px] border border-ink/[0.08] bg-ink/[0.08] sm:grid-cols-3">
+        <dl className="mt-20 grid grid-cols-1 gap-px overflow-hidden rounded-[18px] border border-paper/[0.08] bg-paper/[0.08] sm:grid-cols-3">
           {STATS.map((s) => (
-            <div key={s.label} className="bg-sand p-7 transition-colors hover:bg-sand-deep">
+            <div key={s.label} className="bg-[#0c0f15] p-7 transition-colors hover:bg-paper/[0.04]">
               <dt className="sr-only">{s.label}</dt>
               <dd className="text-[52px] font-semibold leading-none tracking-[-0.05em]">
                 <CountUp value={s.value} suffix={s.suffix} />
               </dd>
-              <dd className="mt-3 text-[15px] text-ink/60">{s.label}</dd>
+              <dd className="mt-3 text-[15px] text-paper/50">{s.label}</dd>
             </div>
           ))}
         </dl>
@@ -462,7 +529,7 @@ function HowItWorks() {
 
 function Roles() {
   return (
-    <section id="roles" aria-labelledby="roles-title" className="scroll-mt-20 bg-ink py-24 text-paper lg:py-32">
+    <section id="roles" aria-labelledby="roles-title" className="relative isolate scroll-mt-20 bg-ink py-24 text-paper lg:py-32">
       <div className="mx-auto max-w-[1080px] px-4">
         <Reveal className="max-w-[640px]">
           <Eyebrow>Roles</Eyebrow>
@@ -472,8 +539,8 @@ function Roles() {
         </Reveal>
         <RoleTabs />
         <Reveal className="mt-4">
-          <div className="relative flex min-h-[180px] items-center overflow-hidden rounded-[20px] bg-gradient-to-r from-[#18181b] via-[#18181b] to-lilac/40 px-7 py-10 sm:px-10">
-            <span className="anim-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-paper/[0.07] to-transparent" aria-hidden />
+          <div className="relative flex min-h-[180px] items-center overflow-hidden rounded-[20px] border border-paper/[0.1] bg-gradient-to-r from-paper/[0.055] via-[#11141b] to-electric/[0.12] px-7 py-10 shadow-[0_24px_70px_-52px_rgb(0_0_0/0.85)] backdrop-blur-xl sm:px-10">
+            <span className="anim-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-electric/[0.1] to-transparent" aria-hidden />
             <p className="relative max-w-[340px] text-[22px] font-semibold leading-tight tracking-[-0.025em]">
               Managers and members, looking at the same project.
             </p>
@@ -495,7 +562,7 @@ function Reports() {
     <section
       id="reports"
       aria-labelledby="reports-title"
-      className="scroll-mt-20 border-t border-paper/[0.06] bg-ink py-24 text-paper lg:py-32"
+      className="scroll-mt-20 border-t border-paper/[0.06] bg-[#090b10] py-24 text-paper lg:py-32"
     >
       <div className="mx-auto grid max-w-[1080px] grid-cols-1 gap-12 px-4 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
         <Reveal>
@@ -528,7 +595,10 @@ function Reports() {
             ))}
           </ul>
         </Reveal>
-        <Reveal delay={80} className="min-w-0">
+        <Reveal
+          delay={80}
+          className="min-w-0 rounded-[20px] border border-paper/[0.1] bg-gradient-to-br from-paper/[0.05] to-electric/[0.04] p-1.5 shadow-[0_30px_90px_-64px_rgb(77_141_255/0.45)] backdrop-blur-xl"
+        >
           <ReportPanel />
         </Reveal>
       </div>
@@ -536,7 +606,7 @@ function Reports() {
   );
 }
 
-/* ───────────────────────────── FAQ (light ground) ───────────────────────────── */
+/* ───────────────────────────── FAQ ───────────────────────────── */
 
 const FAQ = [
   {
@@ -563,24 +633,24 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 bg-sand py-24 text-ink lg:py-32">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-paper/[0.06] bg-[#0c0f15] py-24 text-paper lg:py-32">
       <div className="mx-auto grid max-w-[1080px] grid-cols-1 gap-10 px-4 lg:grid-cols-[0.8fr_1.2fr]">
         <Reveal>
-          <Eyebrow dark={false}>FAQ</Eyebrow>
+          <Eyebrow>FAQ</Eyebrow>
           <h2 id="faq-title" className="mt-5 text-[clamp(2.1rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.05em]">
             Questions, Answered Plainly
           </h2>
         </Reveal>
-        <div className="divide-y divide-ink/10 border-y border-ink/10">
+        <div className="divide-y divide-paper/10 border-y border-paper/10">
           {FAQ.map(({ q, a }) => (
             <details key={q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-semibold tracking-[-0.015em] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-semibold tracking-[-0.015em] transition-colors hover:text-electric [&::-webkit-details-marker]:hidden">
                 {q}
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink/[0.06] transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-electric-deep group-open:text-on-color">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-paper/10 bg-paper/[0.04] text-paper/60 transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:border-electric/30 group-open:bg-electric-deep group-open:text-on-color">
                   <Plus className="size-4" aria-hidden />
                 </span>
               </summary>
-              <p className="faq-answer max-w-[600px] pb-6 text-[15.5px] leading-relaxed text-ink/65">{a}</p>
+              <p className="faq-answer max-w-[600px] pb-6 text-[15.5px] leading-relaxed text-paper/55">{a}</p>
             </details>
           ))}
         </div>
@@ -612,16 +682,16 @@ const FOOTER_LINKS: { title: string; links: { label: string; href: string; exter
 function Footer() {
   const linkClass = "inline-flex items-center gap-1 text-[15px] text-paper/60 transition-colors hover:text-paper";
   return (
-    <footer className="relative overflow-hidden bg-ink text-paper">
+    <footer className="relative overflow-hidden bg-[#090b10] text-paper">
       <div className="mx-auto max-w-[1080px] px-4 pt-24">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[24px] bg-electric-deep px-7 py-12 text-on-color sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-[24px] border border-electric/25 bg-gradient-to-br from-electric/[0.17] via-[#111722] to-[#0b0e14] px-7 py-12 text-paper shadow-[0_36px_110px_-68px_rgb(77_141_255/0.65)] backdrop-blur-xl sm:px-12 sm:py-14">
             <div
-              className="anim-spin-slow pointer-events-none absolute -bottom-24 -right-10 size-[320px] rounded-full border-[40px] border-dashed border-on-color/[0.12]"
+              className="anim-spin-slow pointer-events-none absolute -bottom-24 -right-10 size-[320px] rounded-full border-[40px] border-dashed border-electric/[0.16]"
               aria-hidden
             />
             <div
-              className="anim-spin-slow pointer-events-none absolute -bottom-40 right-24 size-[320px] rounded-full border-[40px] border-dashed border-on-color/[0.08] [animation-direction:reverse]"
+              className="anim-spin-slow pointer-events-none absolute -bottom-40 right-24 size-[320px] rounded-full border-[40px] border-dashed border-paper/[0.08] [animation-direction:reverse]"
               aria-hidden
             />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -629,21 +699,21 @@ function Footer() {
                 <h2 className="text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.02] tracking-[-0.05em]">
                   Know How Every Project Is Doing
                 </h2>
-                <p className="mt-4 max-w-[420px] text-lg leading-snug text-on-color/80">
+                <p className="mt-4 max-w-[420px] text-lg leading-snug text-paper/65">
                   Create an account, add your first project, and let the health score do the chasing.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/register"
-                  className="group inline-flex h-12 items-center gap-2 rounded-[10px] bg-ink px-5 text-lg font-semibold text-paper transition-transform active:translate-y-px"
+                  className="group inline-flex h-12 items-center gap-2 rounded-[10px] bg-electric-deep px-5 text-lg font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px"
                 >
                   Get started free
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
                 </Link>
                 <Link
                   href="/login"
-                  className="inline-flex h-12 items-center rounded-[10px] border border-on-color/40 px-5 text-lg font-semibold transition-colors hover:bg-on-color/10"
+                  className="inline-flex h-12 items-center rounded-[10px] border border-paper/20 bg-paper/[0.03] px-5 text-lg font-semibold text-paper transition-colors hover:bg-paper/[0.08]"
                 >
                   Sign in
                 </Link>
