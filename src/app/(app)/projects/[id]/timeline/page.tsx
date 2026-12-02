@@ -112,9 +112,9 @@ export default async function ProjectTimelinePage({
   }
 
   const getBarColor = (status: TaskStatus, isOverdue: boolean) => {
-    let base = "bg-slate-400";
-    if (status === "DONE") base = "bg-emerald-500";
-    else if (status === "IN_PROGRESS" || status === "IN_REVIEW") base = "bg-blue-500";
+    let base = "text-slate-400";
+    if (status === "DONE") base = "text-emerald-500";
+    else if (status === "IN_PROGRESS" || status === "IN_REVIEW") base = "text-blue-500";
 
     if (isOverdue) {
       return `${base} ring-2 ring-red-500 ring-offset-1`;
@@ -283,11 +283,31 @@ export default async function ProjectTimelinePage({
                                   width: `${widthPercent}%`,
                                 }}
                                 title={tooltip}
-                                className={`absolute top-1/2 -translate-y-1/2 h-4 rounded-xs shadow-2xs transition-transform hover:scale-y-110 cursor-pointer ${getBarColor(
+                                aria-label={tooltip.replaceAll("\n", ". ")}
+                                role="img"
+                                className={`absolute top-1/2 h-4 -translate-y-1/2 rounded-xs bg-slate-400/10 shadow-2xs ${getBarColor(
                                   task.status,
                                   isOverdue,
                                 )}`}
-                              />
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  viewBox="0 0 320 16"
+                                  preserveAspectRatio="none"
+                                  className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                                >
+                                  <path
+                                    d="M 0 8 H 320"
+                                    pathLength={320}
+                                    stroke="currentColor"
+                                    strokeWidth="16"
+                                    strokeLinecap="round"
+                                    strokeDasharray={320}
+                                    strokeDashoffset={320}
+                                    className="motion-safe:[animation:draw_1.2s_0.5s_cubic-bezier(0.6,0,0.2,1)_both]"
+                                  />
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         );

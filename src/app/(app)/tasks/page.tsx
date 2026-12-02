@@ -9,7 +9,10 @@ import { PageHeader, EmptyState } from "@/components/ui/page";
 import { Card, CardHeader, CardBody } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
-import { StatusSelect } from "@/app/(app)/projects/[id]/tasks/task-dialog";
+import {
+  StatusSelect,
+  TaskCompletionButton,
+} from "@/app/(app)/projects/[id]/tasks/task-dialog";
 import { setMyTaskStatus } from "./actions";
 
 export const metadata: Metadata = { title: "My tasks" };
@@ -187,7 +190,13 @@ export default async function MyTasksPage({
                         </div>
 
                         {/* Status Select action */}
-                        <div className="shrink-0 pt-2 sm:pt-0">
+                        <div className="flex shrink-0 items-center gap-2 pt-2 sm:pt-0">
+                          <TaskCompletionButton
+                            key={`${task.id}-${isDone}`}
+                            isCompleted={isDone}
+                            action={setMyTaskStatus}
+                            taskId={task.id}
+                          />
                           <StatusSelect
                             taskId={task.id}
                             currentStatus={task.status}

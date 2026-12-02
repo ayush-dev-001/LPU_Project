@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useState, useEffect } from "react";
-import { X, Trash2 } from "lucide-react";
+import { useActionState, useState, useEffect, useRef } from "react";
+import { Check, LoaderCircle, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, Textarea, Select, Field, FormMessage } from "@/components/ui/form";
@@ -66,6 +66,71 @@ export function TaskDialog({
   const [state, formAction] = useActionState(isEditing ? updateTask : createTask, undefined);
   const [deleteState, deleteAction] = useActionState(deleteTask, undefined);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const dialog = dialogRef.current;
+    const panel = panelRef.current;
+    if (!dialog || !panel) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () =>
+      Array.from(panel.querySelectorAll<HTMLElement>(focusableSelector));
+    getFocusable()[0]?.focus();
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 180,
+        easing: "ease-out",
+      });
+      panel.animate(
+        [
+          { opacity: 0, transform: "translateY(8px) scale(0.98)" },
+          { opacity: 1, transform: "translateY(0) scale(1)" },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      );
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    dialog.addEventListener("keydown", handleKeyDown);
+    return () => {
+      dialog.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (state?.success) {
@@ -83,13 +148,22 @@ export function TaskDialog({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="task-dialog-title"
+      tabIndex={-1}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div
+        ref={panelRef}
+        className="relative w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 id="task-dialog-title" className="text-base font-semibold text-slate-900">
             {isEditing ? (isMemberOnly ? "Update your task" : "Edit task") : "New task"}
           </h2>
           <Button
@@ -283,6 +357,132 @@ export function TaskDialog({
         </form>
       </div>
     </div>
+  );
+}
+
+export function TaskCompletionButton({
+  isCompleted,
+  onComplete,
+  action,
+  taskId,
+  onError,
+}: {
+  isCompleted: boolean;
+  onComplete?: () => Promise<
+    { error?: string; success?: string | boolean } | undefined
+  >;
+  action?: (
+    previousState: ActionState,
+    formData: FormData,
+  ) => Promise<ActionState>;
+  taskId?: string;
+  onError?: (message: string) => void;
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isPending, setIsPending] = useState(false);
+  const [completedLocally, setCompletedLocally] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const completed = isCompleted || completedLocally;
+
+  const celebrate = (origin: DOMRect | null) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!origin) return;
+
+    const colors = ["#8b7cf6", "#7ef5b8", "#f26b3a", "#fbbf24"];
+    for (let index = 0; index < 18; index++) {
+      const particle = document.createElement("span");
+      particle.setAttribute("aria-hidden", "true");
+      particle.className = "pointer-events-none fixed z-[100] size-2 rounded-full";
+      particle.style.left = `${origin.left + origin.width / 2}px`;
+      particle.style.top = `${origin.top + origin.height / 2}px`;
+      particle.style.backgroundColor = colors[index % colors.length]!;
+      document.body.appendChild(particle);
+
+      const angle = (index / 18) * Math.PI * 2;
+      const distance = 28 + Math.random() * 32;
+      const animation = particle.animate(
+        [
+          { opacity: 1, transform: "translate(-50%, -50%) scale(0.7)" },
+          {
+            opacity: 0,
+            transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px), calc(-50% + ${Math.sin(angle) * distance}px)) rotate(${180 + Math.random() * 180}deg) scale(1)`,
+          },
+        ],
+        { duration: 650, easing: "cubic-bezier(0.15, 0.7, 0.35, 1)" },
+      );
+      animation.onfinish = () => particle.remove();
+    }
+  };
+
+  const handleComplete = async () => {
+    if (completed || isPending) return;
+    const celebrationOrigin = buttonRef.current?.getBoundingClientRect() ?? null;
+    setIsPending(true);
+    setError(null);
+    try {
+      let result: { error?: string; success?: string | boolean } | undefined;
+      if (onComplete) {
+        result = await onComplete();
+      } else if (action && taskId) {
+        const formData = new FormData();
+        formData.set("taskId", taskId);
+        formData.set("status", "DONE");
+        result = await action(undefined, formData);
+      } else {
+        throw new Error("A completion action is required.");
+      }
+      if (!result) throw new Error("The completion action returned no result.");
+      if (result.error) {
+        if (onError) onError(result.error);
+        else setError(result.error);
+        return;
+      }
+      if (result.success) {
+        setCompletedLocally(true);
+        celebrate(celebrationOrigin);
+      }
+    } catch {
+      const message = "Unable to complete this task. Please try again.";
+      if (onError) onError(message);
+      else setError(message);
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  return (
+    <span className="inline-flex items-center gap-1">
+      <button
+        ref={buttonRef}
+        type="button"
+        disabled={completed || isPending}
+        aria-busy={isPending}
+        aria-label={isPending ? "Completing task" : completed ? "Task completed" : "Mark task complete"}
+        title={completed ? "Task completed" : "Mark task complete"}
+        onClick={(event) => {
+          event.stopPropagation();
+          void handleComplete();
+        }}
+        className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-default ${
+          completed
+            ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+            : "border-slate-200 text-slate-400 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700"
+        }`}
+      >
+        {isPending ? (
+          <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden />
+        ) : completed ? (
+          <Check className="size-4" aria-hidden />
+        ) : (
+          <span className="size-3 rounded-full border border-current" aria-hidden />
+        )}
+      </button>
+      {error && (
+        <span role="alert" className="max-w-40 text-[11px] text-red-600">
+          {error}
+        </span>
+      )}
+    </span>
   );
 }
 

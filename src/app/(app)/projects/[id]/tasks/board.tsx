@@ -22,12 +22,12 @@ import {
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Plus, Calendar, User, AlertCircle } from "lucide-react";
+import { Plus, Calendar, User, AlertCircle, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/form";
 import { formatDate, daysFromNow, initials } from "@/lib/utils";
-import { TaskDialog, type TaskItem } from "./task-dialog";
+import { TaskCompletionButton, TaskDialog, type TaskItem } from "./task-dialog";
 import { moveTask } from "./actions";
 import type { TaskStatus } from "@/generated/prisma/enums";
 
@@ -66,13 +66,23 @@ type BoardProps = {
 function TaskCard({
   task,
   isDraggable,
+  onComplete,
   onClick,
 }: {
   task: TaskItem;
   isDraggable: boolean;
+  onComplete: (task: TaskItem) => Promise<{ error?: string; success?: boolean }>;
   onClick: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } =
     useSortable({
       id: task.id,
       data: { task },
@@ -94,17 +104,44 @@ function TaskCard({
     <div
       ref={setNodeRef}
       style={style}
-      {...(isDraggable ? { ...attributes, ...listeners } : {})}
       onClick={onClick}
-      className={`rounded-2xl border border-white bg-white p-3.5 shadow-soft transition-shadow hover:border-stone-200 select-none ${
-        isDraggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
+      className={`group cursor-pointer rounded-2xl border border-white bg-white p-3.5 shadow-soft transition-[border-color,box-shadow,opacity] hover:border-stone-200 ${
+        isDragging ? "z-10 scale-[1.02] shadow-lg ring-2 ring-brand-200" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h4 className="text-sm font-medium text-slate-900 line-clamp-2 leading-snug">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick();
+          }}
+          className="min-w-0 text-left text-sm font-medium leading-snug text-slate-900 line-clamp-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
           {task.title}
-        </h4>
-        <StatusBadge value={task.priority} className="shrink-0" />
+        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <StatusBadge value={task.priority} />
+          {isDraggable && (
+            <button
+              ref={setActivatorNodeRef}
+              type="button"
+              {...attributes}
+              {...listeners}
+              onClick={(event) => event.stopPropagation()}
+              aria-label={`Move ${task.title}`}
+              title="Drag to reorder"
+              className="touch-none cursor-grab rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+            >
+              <GripVertical className="size-4" aria-hidden />
+            </button>
+          )}
+          <TaskCompletionButton
+            key={`${task.id}-${task.status}`}
+            isCompleted={task.status === "DONE"}
+            onComplete={() => onComplete(task)}
+          />
+        </div>
       </div>
 
       {task.milestone && (
@@ -160,6 +197,7 @@ function KanbanColumn({
   currentUserId,
   onCreate,
   onEdit,
+  onComplete,
 }: {
   column: (typeof COLUMNS)[number];
   columnTasks: TaskItem[];
@@ -167,6 +205,7 @@ function KanbanColumn({
   currentUserId: string;
   onCreate: () => void;
   onEdit: (task: TaskItem) => void;
+  onComplete: (task: TaskItem) => Promise<{ error?: string; success?: boolean }>;
 }) {
   const { isOver, setNodeRef } = useDroppable({ id: column.id });
 
@@ -215,6 +254,7 @@ function KanbanColumn({
                 key={task.id}
                 task={task}
                 isDraggable={isDraggable}
+                onComplete={onComplete}
                 onClick={() => onEdit(task)}
               />
             );
@@ -278,6 +318,76 @@ export function KanbanBoard({
     DONE: tasks.filter((t) => t.status === "DONE").sort((a, b) => a.position - b.position),
   };
 
+  const moveTaskInState = (
+    currentTasks: TaskItem[],
+    taskId: string,
+    targetStatus: TaskStatus,
+    targetPosition: number,
+  ) => {
+    const task = currentTasks.find((item) => item.id === taskId);
+    if (!task) return currentTasks;
+
+    const columns = Object.fromEntries(
+      COLUMNS.map(({ id }) => [
+        id,
+        currentTasks
+          .filter((item) => item.status === id)
+          .sort((a, b) => a.position - b.position),
+      ]),
+    ) as Record<TaskStatus, TaskItem[]>;
+    const source = columns[task.status];
+    const sourceIndex = source.findIndex((item) => item.id === taskId);
+
+    if (task.status === targetStatus) {
+      columns[targetStatus] = arrayMove(
+        source,
+        sourceIndex,
+        Math.max(0, Math.min(targetPosition, source.length - 1)),
+      );
+    } else {
+      columns[task.status] = source.filter((item) => item.id !== taskId);
+      const target = columns[targetStatus];
+      target.splice(Math.max(0, Math.min(targetPosition, target.length)), 0, {
+        ...task,
+        status: targetStatus,
+      });
+    }
+
+    return COLUMNS.flatMap(({ id }) =>
+      columns[id].map((item, position) => ({ ...item, position })),
+    );
+  };
+
+  const commitMove = async (
+    task: TaskItem,
+    targetStatus: TaskStatus,
+    targetPosition: number,
+  ) => {
+    const previousTasks = tasks;
+    setTasks(moveTaskInState(previousTasks, task.id, targetStatus, targetPosition));
+
+    try {
+      const result = await moveTask({
+        taskId: task.id,
+        projectId,
+        status: targetStatus,
+        position: targetPosition,
+      });
+      if (result?.error) {
+        setTasks(previousTasks);
+        setErrorMessage(result.error);
+        return { error: result.error };
+      }
+      setErrorMessage(null);
+      return { success: true };
+    } catch {
+      const message = "Unable to update the task order. Please try again.";
+      setTasks(previousTasks);
+      setErrorMessage(message);
+      return { error: message };
+    }
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     const task = tasks.find((t) => t.id === active.id);
@@ -321,55 +431,8 @@ export function KanbanBoard({
     }
 
     // Save previous state for rollback
-    const prevTasks = [...tasks];
-
-    // Optimistically update local tasks
-    if (task.status === targetStatus) {
-      const columnTasks = tasksByColumn[targetStatus];
-      const oldIndex = columnTasks.findIndex((t) => t.id === activeId);
-      const newIndex = isColumn ? columnTasks.length - 1 : columnTasks.findIndex((t) => t.id === overId);
-
-      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        const reordered = arrayMove(columnTasks, oldIndex, newIndex);
-        setTasks((prev) =>
-          prev.map((t) => {
-            const idx = reordered.findIndex((r) => r.id === t.id);
-            if (idx !== -1) {
-              return { ...t, position: idx };
-            }
-            return t;
-          }),
-        );
-      }
-    } else {
-      setTasks((prev) =>
-        prev.map((t) => {
-          if (t.id === activeId) {
-            return {
-              ...t,
-              status: targetStatus,
-              position: targetPosition,
-            };
-          }
-          return t;
-        }),
-      );
-    }
-
-    // Call server action
-    const res = await moveTask({
-      taskId: activeId,
-      projectId,
-      status: targetStatus,
-      position: targetPosition,
-    });
-
-    if (res?.error) {
-      setTasks(prevTasks);
-      setErrorMessage(res.error);
-    } else {
-      setErrorMessage(null);
-    }
+    if (activeId === overId && !isColumn) return;
+    await commitMove(task, targetStatus, targetPosition);
   };
 
   // ─── Toolbar filter change handler ───
@@ -482,6 +545,12 @@ export function KanbanBoard({
                 columnTasks={columnTasks}
                 canManage={canManage}
                 currentUserId={currentUser.id}
+                onComplete={(task) => {
+                  if (!canManage && task.assigneeId !== currentUser.id) {
+                    return Promise.resolve({ error: "You can't complete this task." });
+                  }
+                  return commitMove(task, "DONE", tasksByColumn.DONE.length);
+                }}
                 onCreate={() => {
                   setCreateStatus(column.id);
                   setIsCreateOpen(true);
