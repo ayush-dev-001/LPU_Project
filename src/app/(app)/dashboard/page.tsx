@@ -143,18 +143,25 @@ export default async function DashboardPage() {
   ]);
 
   const greetingBlock = (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <p className="text-base text-slate-500">{greeting()},</p>
-        <h1 className="display mt-1 text-5xl text-slate-900 sm:text-6xl">{firstName(user.name)}.</h1>
-        <p className="mt-3 text-base text-slate-500">Here&apos;s what&apos;s happening with your projects today.</p>
+    <div className="relative isolate overflow-hidden rounded-3xl border border-slate-700/20 bg-gradient-to-br from-white/[0.08] via-white/[0.035] to-electric/[0.08] px-5 py-6 shadow-[0_30px_90px_-60px_rgb(77_141_255/0.75)] backdrop-blur-xl sm:px-7 sm:py-7">
+      <div className="pointer-events-none absolute -right-14 -top-32 size-80 rounded-full bg-electric/[0.12] blur-[90px]" aria-hidden />
+      <div className="relative flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.08] px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-electric">
+            <span className="size-1.5 rounded-full bg-electric" aria-hidden />
+            Portfolio intelligence
+          </p>
+          <p className="text-base text-slate-500">{greeting()},</p>
+          <h1 className="display mt-1 text-5xl text-slate-900 sm:text-6xl">{firstName(user.name)}.</h1>
+          <p className="mt-3 text-base text-slate-500">Here&apos;s what&apos;s happening with your projects today.</p>
+        </div>
+        <p className="inline-flex items-center gap-2 rounded-full border border-slate-700/20 bg-white/[0.7] px-4 py-2 text-sm font-medium text-slate-700 shadow-soft backdrop-blur-md">
+          <CalendarDays className="size-4 text-slate-500" aria-hidden />
+          {new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
+            new Date(),
+          )}
+        </p>
       </div>
-      <p className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-slate-700">
-        <CalendarDays className="size-4 text-slate-500" aria-hidden />
-        {new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
-          new Date(),
-        )}
-      </p>
     </div>
   );
 
@@ -207,7 +214,8 @@ export default async function DashboardPage() {
   const upcoming = buildUpcoming(milestones, myTasks);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="relative isolate grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-electric/[0.07] blur-[110px]" aria-hidden />
       {/* ───────── Main column ───────── */}
       <div className="min-w-0 space-y-6">
         {greetingBlock}
@@ -248,7 +256,7 @@ export default async function DashboardPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <Card>
+          <Card className={GLASS_SURFACE}>
             <CardHeader title="Project progress" description="All projects by their current status." />
             <CardBody className="flex flex-col items-center gap-6 pb-6 sm:flex-row">
               <ProjectStatusDonut data={statusData} total={rows.length} />
@@ -269,7 +277,7 @@ export default async function DashboardPage() {
             </CardBody>
           </Card>
 
-          <Card>
+          <Card className={GLASS_SURFACE}>
             <CardHeader
               title="Weekly activity"
               description="Last 7 days"
@@ -281,7 +289,7 @@ export default async function DashboardPage() {
           </Card>
         </div>
 
-        <Card>
+        <Card className={GLASS_SURFACE}>
           <CardHeader
             title="Recent projects"
             action={
@@ -299,7 +307,7 @@ export default async function DashboardPage() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card className={GLASS_SURFACE}>
           <CardHeader
             title="Project health"
             description={
@@ -321,7 +329,7 @@ export default async function DashboardPage() {
 
         {running.length > 0 ? (
           <div className={cn("grid gap-6", showWorkload && "lg:grid-cols-2")}>
-            <Card>
+            <Card className={GLASS_SURFACE}>
               <CardHeader
                 title="Work done vs budget used"
                 description="If orange runs well ahead of blue, money is going faster than work."
@@ -338,7 +346,7 @@ export default async function DashboardPage() {
               </CardBody>
             </Card>
             {showWorkload ? (
-              <Card>
+              <Card className={GLASS_SURFACE}>
                 <CardHeader title="Open tasks by person" description="Running projects only" />
                 <CardBody>
                   {workload.length === 0 ? (
@@ -355,7 +363,7 @@ export default async function DashboardPage() {
 
       {/* ───────── Right rail ───────── */}
       <div className="space-y-6">
-        <Card>
+        <Card className={GLASS_SURFACE}>
           <CardHeader
             title="My work"
             action={
@@ -371,7 +379,7 @@ export default async function DashboardPage() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card className={GLASS_SURFACE}>
           <CardHeader
             title="Recent activity"
             action={<Zap className="size-5 text-slate-400" aria-hidden />}
@@ -419,7 +427,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className={GLASS_SURFACE}>
           <CardHeader
             title="Upcoming"
             description="Next 14 days"
@@ -491,6 +499,9 @@ const SURFACES = {
   mint: "bg-mint",
 } as const;
 
+const GLASS_SURFACE =
+  "border-slate-700/20 bg-white/[0.72] shadow-[0_22px_60px_-40px_rgb(77_141_255/0.45)] backdrop-blur-xl";
+
 function StatCard({
   icon: Icon,
   tone,
@@ -510,7 +521,7 @@ function StatCard({
 }) {
   const light = surface != null;
   return (
-    <Card className={cn("p-5", light && cn(SURFACES[surface], "border-transparent text-ink"))}>
+    <Card className={cn("p-5", light ? cn(SURFACES[surface], "border-transparent text-ink") : GLASS_SURFACE)}>
       <span
         className={cn(
           "flex size-10 items-center justify-center rounded-full",

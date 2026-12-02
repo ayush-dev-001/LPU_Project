@@ -87,18 +87,21 @@ function Eyebrow({ children, dark = true }: { children: React.ReactNode; dark?: 
 
 const heading = "text-[clamp(2.1rem,4.2vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.05em]";
 const primaryButton =
-  "group inline-flex h-12 items-center gap-2 rounded-[10px] bg-electric-deep px-5 text-lg font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px";
+  "group inline-flex h-12 items-center gap-2 rounded-[10px] bg-electric-deep px-5 text-lg font-semibold text-on-color transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 const ghostButton =
-  "inline-flex h-12 items-center gap-2 rounded-[10px] border border-paper/12 bg-paper/[0.04] px-5 text-lg font-semibold text-paper transition-colors hover:bg-paper/[0.08]";
+  "inline-flex h-12 items-center gap-2 rounded-[10px] border border-paper/12 bg-paper/[0.04] px-5 text-lg font-semibold text-paper transition-colors hover:bg-paper/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 
 /* ───────────────────────────── Hero ───────────────────────────── */
 
 function Hero() {
   return (
-    <section className="relative z-10 px-4 pb-20 pt-32 lg:pt-36">
+    <section aria-labelledby="hero-title" className="relative z-10 px-4 pb-20 pt-32 lg:pt-36">
       <div className="mx-auto max-w-[1080px] text-center">
         <Reveal>
-          <h1 className="mx-auto mt-2 max-w-[900px] text-[clamp(2.4rem,6vw,4.9rem)] font-bold leading-[0.98] tracking-[-0.05em] text-paper">
+          <div className="mb-5 flex justify-center">
+            <Eyebrow>Project monitoring</Eyebrow>
+          </div>
+          <h1 id="hero-title" className="mx-auto mt-2 max-w-[900px] text-[clamp(2.4rem,6vw,4.9rem)] font-bold leading-[0.98] tracking-[-0.05em] text-paper">
             See Which Projects <span className="text-paper/35">Are</span>{" "}
             <span className="relative whitespace-nowrap">
               Slipping
@@ -131,7 +134,10 @@ function Hero() {
         </Reveal>
       </div>
 
-      <Reveal delay={260} className="mx-auto mt-16 max-w-[1080px]">
+      <Reveal
+        delay={260}
+        className="mx-auto mt-16 max-w-[1080px] rounded-[26px] border border-paper/[0.12] bg-gradient-to-br from-paper/[0.07] via-paper/[0.025] to-electric/[0.08] p-1.5 shadow-[0_48px_130px_-70px_rgb(77_141_255/0.75)] backdrop-blur-xl sm:p-2 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-electric"
+      >
         <LivePreview />
       </Reveal>
     </section>
