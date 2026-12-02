@@ -22,11 +22,11 @@ export function AuthBackgroundVideo() {
       muted
       playsInline
       preload="none"
-      poster="/login-bg-poster.jpg"
-      className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-[0.42]"
+      poster="/projectpulse-planning-poster.jpg"
+      className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-[0.62]"
       aria-hidden
     >
-      <source src="/login-bg.mp4" type="video/mp4" />
+      <source src="/projectpulse-planning.mp4" type="video/mp4" />
     </video>
   );
 }
