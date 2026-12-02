@@ -23,7 +23,7 @@ export function AuthBackgroundVideo() {
       playsInline
       preload="none"
       poster="/login-bg-poster.jpg"
-      className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-[0.55]"
+      className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-[0.42]"
       aria-hidden
     >
       <source src="/login-bg.mp4" type="video/mp4" />

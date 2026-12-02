@@ -35,7 +35,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             <circle cx="1200" cy="480" r="12" />
           </g>
         </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/40 via-ink/10 to-ink/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-ink/35 to-ink/50" />
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1600px] flex-col lg:flex-row">
