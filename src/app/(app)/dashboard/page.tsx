@@ -148,14 +148,14 @@ export default async function DashboardPage() {
       <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.08] px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-electric">
-            <span className="size-1.5 rounded-full bg-electric" aria-hidden />
+            <span className="anim-twinkle size-1.5 rounded-full bg-electric" aria-hidden />
             Portfolio intelligence
           </p>
           <p className="text-base text-slate-500">{greeting()},</p>
           <h1 className="display mt-1 text-5xl text-slate-900 sm:text-6xl">{firstName(user.name)}.</h1>
           <p className="mt-3 text-base text-slate-500">Here&apos;s what&apos;s happening with your projects today.</p>
         </div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-slate-700/20 bg-white/[0.7] px-4 py-2 text-sm font-medium text-slate-700 shadow-soft backdrop-blur-md">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2 text-sm font-medium text-slate-300 shadow-soft backdrop-blur-md">
           <CalendarDays className="size-4 text-slate-500" aria-hidden />
           {new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
             new Date(),
@@ -215,7 +215,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="relative isolate grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-electric/[0.07] blur-[110px]" aria-hidden />
+      <div className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-electric/[0.09] blur-[110px]" aria-hidden />
+      <div className="pointer-events-none absolute -right-36 top-[28rem] h-80 w-80 rounded-full bg-brand-500/[0.05] blur-[120px]" aria-hidden />
       {/* ───────── Main column ───────── */}
       <div className="min-w-0 space-y-6">
         {greetingBlock}
@@ -224,7 +225,6 @@ export default async function DashboardPage() {
           <StatCard
             icon={ClipboardList}
             tone="green"
-            surface="sand"
             label="Total projects"
             value={rows.length}
             trend={newThisWeek > 0 ? { up: true, text: `${newThisWeek} this week` } : { text: `${running.length} running` }}
@@ -232,7 +232,6 @@ export default async function DashboardPage() {
           <StatCard
             icon={CircleCheckBig}
             tone="violet"
-            surface="lilac"
             label="Tasks completed"
             value={doneTotal}
             trend={doneThisWeek > 0 ? { up: true, text: `${doneThisWeek} this week` } : { text: "None this week" }}
@@ -248,7 +247,6 @@ export default async function DashboardPage() {
           <StatCard
             icon={Users}
             tone="purple"
-            surface="mint"
             label="Team members"
             value={teamSize}
             trend={newMembers.length > 0 ? { up: true, text: `${newMembers.length} new` } : { text: "0 new" }}
@@ -493,19 +491,12 @@ const TONES = {
 type ToneKey = keyof typeof TONES;
 
 /** The design's highlight cards: a light surface with dark ink text. */
-const SURFACES = {
-  sand: "bg-sand",
-  lilac: "bg-lilac",
-  mint: "bg-mint",
-} as const;
-
 const GLASS_SURFACE =
-  "border-slate-700/20 bg-white/[0.72] shadow-[0_22px_60px_-40px_rgb(77_141_255/0.45)] backdrop-blur-xl";
+  "border-white/10 bg-white/[0.045] shadow-[0_22px_60px_-40px_rgb(77_141_255/0.45)] backdrop-blur-xl";
 
 function StatCard({
   icon: Icon,
   tone,
-  surface,
   label,
   value,
   valueClass,
@@ -513,30 +504,25 @@ function StatCard({
 }: {
   icon: LucideIcon;
   tone: ToneKey;
-  surface?: keyof typeof SURFACES;
   label: string;
   value: number | string;
   valueClass?: string;
   trend: { up?: boolean; text: string };
 }) {
-  const light = surface != null;
   return (
-    <Card className={cn("p-5", light ? cn(SURFACES[surface], "border-transparent text-ink") : GLASS_SURFACE)}>
+    <Card className={cn("relative isolate overflow-hidden bg-gradient-to-br from-white/[0.07] to-white/[0.025] p-5", GLASS_SURFACE)}>
       <span
-        className={cn(
-          "flex size-10 items-center justify-center rounded-full",
-          light ? "bg-ink/10 text-ink" : TONES[tone],
-        )}
+        className={cn("flex size-10 items-center justify-center rounded-full", TONES[tone])}
       >
         <Icon className="size-5" aria-hidden />
       </span>
-      <p className={cn("mt-4 text-sm sm:text-base", light ? "text-ink/70" : "text-slate-600")}>{label}</p>
+      <p className="mt-4 text-sm text-slate-400 sm:text-base">{label}</p>
       <p className={cn("display mt-1 text-4xl tabular-nums sm:text-5xl", valueClass)}>{value}</p>
-      <p className={cn("mt-2 flex items-center gap-1.5 truncate text-sm", light ? "text-ink/60" : "text-slate-500")}>
+      <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-slate-500">
         {trend.up ? (
-          <ArrowUp className={cn("size-4 shrink-0", light ? "text-ink" : "text-emerald-600")} aria-hidden />
+          <ArrowUp className="size-4 shrink-0 text-emerald-600" aria-hidden />
         ) : (
-          <ArrowRight className={cn("size-4 shrink-0", light ? "text-ink/50" : "text-slate-400")} aria-hidden />
+          <ArrowRight className="size-4 shrink-0 text-slate-400" aria-hidden />
         )}
         <span className="truncate">{trend.text}</span>
       </p>
