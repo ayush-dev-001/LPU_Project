@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/brand";
+import { AuthBackgroundVideo } from "./auth-background-video";
 import { VaultCard } from "./vault-card";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
@@ -7,13 +8,14 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
     <div className="fixed inset-0 z-10 flex min-h-dvh w-full overflow-y-auto bg-ink print:static print:bg-white [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-electric">
       <div className="pointer-events-none fixed inset-0 overflow-hidden print:hidden" aria-hidden>
         <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0c] via-[#0b0b0c] to-[#0c1421]" />
+        <AuthBackgroundVideo />
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:72px_72px]" />
         <div className="anim-drift absolute -right-36 -top-32 size-[520px] rounded-full bg-electric/[0.14] blur-[120px]" />
         <div className="absolute -bottom-48 left-1/4 size-[420px] rounded-full bg-brand-500/[0.08] blur-[120px]" />
         <svg
           viewBox="0 0 1440 900"
           preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 size-full opacity-75 [mask-image:linear-gradient(90deg,transparent_0%,#000_32%,#000_100%)]"
+          className="absolute inset-0 size-full opacity-50 [mask-image:linear-gradient(90deg,transparent_0%,#000_32%,#000_100%)]"
         >
           <g className="anim-draw" fill="none" stroke="#4d8dff" strokeOpacity=".44" strokeWidth="1.5">
             <path d="M290 724 C430 600 516 634 652 548 S881 377 1031 433 S1240 512 1440 333" />
@@ -33,7 +35,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             <circle cx="1200" cy="480" r="12" />
           </g>
         </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/65 via-ink/20 to-ink/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/40 via-ink/10 to-ink/25" />
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1600px] flex-col lg:flex-row">
